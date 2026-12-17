@@ -15,7 +15,8 @@ final class FileImportModel: ObservableObject {
         state = .working(url.lastPathComponent)
         Task {
             do {
-                let raw = try await transcriber.transcribeFile(url.path, language: Settings.languageCode)
+                var raw = try await transcriber.transcribeFile(url.path, language: Settings.languageCode)
+                if Settings.outputMode == "roman" { raw = Transliterate.toLatin(raw) }
                 let text = TextProcessor.process(raw, options: Settings.textOptions)
                 if !text.isEmpty {
                     HistoryStore.add(text)

@@ -2,6 +2,17 @@
 
 Notable changes to OpenWispr (formerly Whispr), newest first.
 
+## Unreleased
+- New "Hindi + English" spoken language: picks only between the two, so a short Hindi clip is no longer typed as Tamil or Korean. With "Roman letters" it types Hinglish ("kal meeting hai, please report bhej dena").
+- Roman letters read the way people type them ("chal raha hai", not "cala raha hai"), and now apply to imported files too.
+- Clips of a second or less are transcribed instead of coming back empty, and long Hindi dictations no longer lose their last words.
+- Hinglish model (Oriserve Apex, converted for the Mac): listed in the Models pane when its converted folder is on the Mac. On 40 real Hinglish recordings it got 12 in 100 words wrong against 25 for turbo, ignoring spelling differences.
+- "Hinglish, best accuracy (Trelis)": a second, larger Hinglish model, also listed only when its converted folder is on the Mac. On the same 40 recordings it got 10 in 100 words wrong against 12. It is slower: about 4 seconds for every 10 you speak. The live preview uses the fast model.
+- The Hinglish model's textbook spellings are typed the everyday way: "saphar" is now "safar", "uthate" is "uthte", "puraana" is "purana". English words are left alone.
+- `OPENWISPR_MODELS=1 ./build_app.sh` puts both Hinglish models inside the app, so a source build runs on another Mac without Xcode or a model download.
+- An accidental tap on the dictation key no longer types "Thank you."
+- Fixed a crash when choosing a custom shortcut.
+
 ## 0.21.0
 - The free trial is gone. OpenWispr now needs a license key before it can dictate or record a meeting. This applies to new installs and to updated ones, including Macs that were on a trial.
 - Everything you already captured stays readable without a key: dictation history, meeting transcripts and summaries.

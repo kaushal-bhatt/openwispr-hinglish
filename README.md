@@ -1,3 +1,17 @@
+> [!NOTE]
+> **OpenWispr Hinglish** is an unofficial build of [SirCharan/openwispr](https://github.com/SirCharan/openwispr) by Charandeep Kapoor (MIT), changed to type mixed Hindi and English well. It is not made or supported by the original author. For the official app, go to his repository.
+>
+> What is different: two Hinglish speech models that run on the Mac, a "Hindi + English" language choice, and Roman spelling the way people type it. Details are under "Unreleased" in the [changelog](CHANGELOG.md).
+>
+> **Install** (Apple silicon, macOS 14 or later, about 10 GB free):
+> 1. Download every `OpenWispr.dmg.part-*` file from [Releases](../../releases) into one folder. GitHub does not take files over 2 GB, so the installer is in pieces.
+> 2. Open Terminal in that folder and join them: `cat OpenWispr.dmg.part-* > OpenWispr.dmg`
+> 3. Open `OpenWispr.dmg` and drag the app to Applications.
+> 4. The app is not notarized by Apple. If macOS blocks it, choose **Open Anyway** in System Settings → Privacy & Security.
+> 5. The first start prepares the models for your Mac. That took 15 minutes on ours; keep the app open. After that, text follows a few seconds after you stop speaking.
+>
+> Speech models: [Trelis/whisper-hinglish-preview](https://huggingface.co/Trelis/whisper-hinglish-preview) and [Oriserve/Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex), both Apache 2.0.
+
 # OpenWispr
 
 Local-first dictation and meeting transcription for macOS. Speech never leaves your Mac.

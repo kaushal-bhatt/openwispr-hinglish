@@ -25,6 +25,8 @@ enum Whispr {
             MainActor.assumeIsolated { DictationHealth.selfTest() }
             Stats.selfTest()
             Transliterate.selfTest()
+            MixedCodeDecoder.selfTest()
+            BorrowedPunctuation.selfTest()
             SummaryEngine.selfTest()
             License.selfTest()
             LoginItem.selfTest()

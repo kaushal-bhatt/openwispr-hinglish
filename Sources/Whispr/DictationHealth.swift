@@ -79,7 +79,7 @@ final class DictationHealth {
     }
 
     /// True when the clip had audible speech (so an empty transcript is a failure, not silence).
-    static func hadSpeech(_ samples: [Float]) -> Bool {
+    nonisolated static func hadSpeech(_ samples: [Float]) -> Bool {
         let win = 8000 // 0.5 s
         var i = 0
         while i < samples.count {

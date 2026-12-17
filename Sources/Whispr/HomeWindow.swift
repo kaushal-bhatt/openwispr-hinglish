@@ -476,13 +476,23 @@ private struct ModelsPane: View {
         Form {
             PSection("Whisper model") {
                 Picker("Model", selection: $model) {
-                    ForEach(ModelManager.available, id: \.self) { Text($0).tag($0) }
+                    ForEach(ModelManager.available, id: \.self) {
+                        Text(ModelManager.title($0)).tag($0)
+                    }
                 }
                 .onChange(of: model) { _, new in
                     NotificationCenter.default.post(name: .whisprModelChanged, object: new)
                 }
                 Text("Switching downloads the model if needed, then reloads. Turbo = best accuracy; tiny/base = fastest.")
                     .font(Brand.caption).foregroundStyle(Brand.muted)
+                if model == ModelManager.hinglishLargeModel {
+                    Text("The most accurate for mixed Hindi and English, and slower: about 4 seconds for every 10 you speak.")
+                        .font(Brand.caption).foregroundStyle(Brand.muted)
+                }
+                if [ModelManager.hinglishModel, ModelManager.hinglishLargeModel].contains(model) {
+                    Text("Tuned on Indian speech. Types Hindi, English and the mix in Roman letters, whatever \"Type as\" says. The first load takes several minutes.")
+                        .font(Brand.caption).foregroundStyle(Brand.muted)
+                }
                 Text("large-v3 is the full model turbo was distilled from. It is slower and a bigger download; whether it transcribes your language better is worth testing rather than assuming.")
                     .font(Brand.caption).foregroundStyle(Brand.muted)
             }
@@ -495,6 +505,8 @@ private struct ModelsPane: View {
                     Text("Roman letters (kaise ho)").tag("roman")
                     Text("English translation").tag("translate")
                 }
+                Text("Mix Hindi and English? Pick \"Hindi + English\": Auto-detect can mistake a short Hindi clip for another language. Add \"Roman letters\" to get Hinglish (\"kal meeting hai\").")
+                    .font(Brand.caption).foregroundStyle(Brand.muted)
                 Text("Speak Hindi (or any language) and type it in Roman letters, or let Whisper translate to English. Applies to dictation and meetings. Note: English translation needs a non-turbo model — pick \"medium\" for the best Hindi→English quality; the turbo model transcribes only.")
                     .font(Brand.caption).foregroundStyle(Brand.muted)
             }

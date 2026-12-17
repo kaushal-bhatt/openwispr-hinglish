@@ -398,7 +398,7 @@ final class AppController {
         previewTask = Task {
             defer { previewBusy = false }
             guard !Task.isCancelled,
-                  let raw = try? await transcriber.transcribe(samples, language: Settings.languageCode),
+                  let raw = try? await transcriber.transcribe(samples, language: Settings.languageCode, preset: .preview),
                   !Task.isCancelled, recorder.isRecording else { return }
             let words = raw.split(separator: " ").suffix(8).joined(separator: " ")
             indicator.model.preview = words

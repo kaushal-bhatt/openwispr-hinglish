@@ -5,10 +5,26 @@ import WhisperKit
 /// Downloads are cached by WhisperKit, so `ensureDownloaded` is idempotent across launches.
 @MainActor
 final class ModelManager {
-    static let defaultModel = "large-v3-v20240930_turbo"
+    nonisolated static let defaultModel = "large-v3-v20240930_turbo"
 
-    /// Offered in the Models pane. Smaller = faster download / lower RAM / lower accuracy.
-    static let available = [
+    /// Oriserve/Whisper-Hindi2Hinglish-Apex (Apache 2.0): turbo fine-tuned on Indian speech, writes
+    /// Hindi in Roman letters by itself. Not in WhisperKit's model repo, so it is converted with
+    /// whisperkittools and copied into `localFolder` by hand; offered only where that was done.
+    nonisolated static let hinglishModel = "hinglish-apex"
+
+    /// Trelis/whisper-hinglish-preview (Apache 2.0): full large-v3 tuned on mixed Hindi and English. Converted by
+    /// hand in the same way, with its "mixed code" token moved (see `MixedCodeDecoder`).
+    nonisolated static let hinglishLargeModel = "hinglish-trelis"
+
+    static func title(_ model: String) -> String {
+        [hinglishLargeModel: "Hinglish, best accuracy (Trelis)", hinglishModel: "Hinglish, fast (Oriserve Apex)"][model] ?? model
+    }
+
+    /// Offered in the Models pane.
+    static var available: [String] { [hinglishLargeModel, hinglishModel].filter(isComplete) + downloadable }
+
+    /// Smaller = faster download / lower RAM / lower accuracy.
+    private static let downloadable = [
         "large-v3-v20240930_turbo", // ~1.5 GB, best accuracy/speed on Apple Silicon
         "large-v3",                 // full large-v3, no turbo distillation — best for Hindi/Hinglish
         "large-v3-v20240930_626MB", // compressed large
@@ -41,27 +57,44 @@ final class ModelManager {
     var selectedModel: String {
         get {
             let m = UserDefaults.standard.string(forKey: key)
-            return m.flatMap { Self.available.contains($0) ? $0 : nil } ?? Self.defaultModel
+            return m.flatMap { Self.available.contains($0) ? $0 : nil }
+                ?? (Self.bundled(Self.hinglishLargeModel) == nil ? Self.defaultModel : Self.hinglishLargeModel)
         }
         set { UserDefaults.standard.set(newValue, forKey: key) }
     }
 
     /// Default HubApi location WhisperKit uses (~/Documents/huggingface/models/...).
-    static func localFolder(_ model: String) -> URL {
+    nonisolated static func localFolder(_ model: String) -> URL {
+        if let bundled = bundled(model) { return bundled }
+        return downloadFolder(model)
+    }
+
+    /// The copy inside the app, in a package built with `OPENWISPR_MODELS=1`: nothing to download on a new Mac.
+    nonisolated static func bundled(_ model: String) -> URL? {
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("Models/openai_whisper-\(model)"),
+              FileManager.default.fileExists(atPath: folder.path) else { return nil }
+        return folder
+    }
+
+    nonisolated private static func downloadFolder(_ model: String) -> URL {
         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("huggingface/models/argmaxinc/whisperkit-coreml/openai_whisper-\(model)")
+    }
+
+    /// WhisperKit has no completeness marker; a folder is complete when every compiled component
+    /// and config.json are present.
+    nonisolated static func isComplete(_ model: String) -> Bool {
+        ["AudioEncoder.mlmodelc", "TextDecoder.mlmodelc", "MelSpectrogram.mlmodelc", "config.json"].allSatisfy {
+            FileManager.default.fileExists(atPath: localFolder(model).appendingPathComponent($0).path)
+        }
     }
 
     /// Download the model if not already cached. `progress` reports 0.0…1.0 on the main actor.
     /// Returns the local model folder to hand to `Transcriber.load`.
     func ensureDownloaded(_ model: String, progress: @escaping (Double) -> Void) async throws -> URL {
-        // WhisperKit has no completeness marker; treat the folder as complete when every
-        // compiled component and config.json are present, and skip the network round-trip.
-        let local = Self.localFolder(model)
-        let needed = ["AudioEncoder.mlmodelc", "TextDecoder.mlmodelc", "MelSpectrogram.mlmodelc", "config.json"]
-        if needed.allSatisfy({ FileManager.default.fileExists(atPath: local.appendingPathComponent($0).path) }) {
+        if Self.isComplete(model) { // skip the network round-trip
             progress(1.0)
-            return local
+            return Self.localFolder(model)
         }
         return try await WhisperKit.download(variant: model, progressCallback: { p in
             Task { @MainActor in progress(p.fractionCompleted) }

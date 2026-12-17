@@ -34,3 +34,12 @@ SOFTWARE.
 - `Sources/Whispr/RecoveryStore.swift` ← Muesli `DictationRecoveryStore.swift`; Failed section in `HomeWindow.swift` ← `FailedDictationsView.swift`
 - `Sources/Whispr/CLI.swift` ← Muesli `MuesliCLI.swift` (JSON envelope, `spec` command)
 - `Sources/Whispr/CLI.swift` `skill install` and `skills/openwispr-agent/` ← structure adapted from Muesli `skills/muesli-agent`
+
+## Hinglish speech models
+
+Packages built with `OPENWISPR_MODELS=1` contain two models, both under the Apache License 2.0 (`Models/LICENSE-Apache-2.0.txt` in the app):
+
+- [Trelis/whisper-hinglish-preview](https://huggingface.co/Trelis/whisper-hinglish-preview). Changed: converted to Core ML, with its mixed-code token moved to an unused slot.
+- [Oriserve/Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex). Changed: converted to Core ML.
+
+Both are fine-tuned from OpenAI's Whisper large-v3 family.

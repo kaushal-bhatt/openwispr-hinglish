@@ -24,6 +24,10 @@ cp Resources/Info.plist "$APP_BUNDLE/Contents/Info.plist"
 [ "${OPENWISPR_RELEASE:-}" = "1" ] || /usr/libexec/PlistBuddy -c "Add :OWSourceBuild bool true" "$APP_BUNDLE/Contents/Info.plist"
 [ -f Resources/AppIcon.icns ] && cp Resources/AppIcon.icns "$APP_BUNDLE/Contents/Resources/AppIcon.icns"
 
+# SwiftPM resource bundles: Bundle.module is a fatalError when its bundle is missing, so without
+# this one the app crashes as soon as the custom-shortcut recorder is shown.
+cp -R ".build/release/KeyboardShortcuts_KeyboardShortcuts.bundle" "$APP_BUNDLE/Contents/Resources/"
+
 # Parity fixtures drive --selftest. They ship inside the bundle so the gate works on an
 # installed copy, not only from a checkout. The Rust core reads the same files.
 cp -R core/fixtures "$APP_BUNDLE/Contents/Resources/fixtures"
@@ -36,6 +40,20 @@ mkdir -p "$APP_BUNDLE/Contents/Helpers"
 printf '#!/bin/sh\nexec "$(dirname "$0")/../MacOS/OpenWispr" --cli "$@"\n' > "$APP_BUNDLE/Contents/Helpers/openwispr"
 chmod +x "$APP_BUNDLE/Contents/Helpers/openwispr"
 printf 'APPL????' > "$APP_BUNDLE/Contents/PkgInfo"
+
+# OPENWISPR_MODELS=1 puts the two converted Hinglish models and their tokenizer inside the app (about 4.4 GB),
+# so it runs on a Mac without Xcode, a converter or a download.
+if [ "${OPENWISPR_MODELS:-}" = "1" ]; then
+    HF="$HOME/Documents/huggingface/models"
+    for m in hinglish-trelis hinglish-apex; do
+        TO="$APP_BUNDLE/Contents/Resources/Models/openai_whisper-$m"
+        mkdir -p "$TO"
+        ditto "$HF/argmaxinc/whisperkit-coreml/openai_whisper-$m" "$TO"
+        cp "$HF/openai/whisper-large-v3/"{tokenizer,tokenizer_config}.json "$TO/"
+    done
+    cp packaging/LICENSE-Apache-2.0.txt "$APP_BUNDLE/Contents/Resources/Models/"
+fi
+cp LICENSE "$APP_BUNDLE/Contents/Resources/LICENSE"
 
 # Sparkle ships as a prebuilt framework; copy it in and sign it inside-out (see Muesli build_native_app.sh).
 SPARKLE_FW=".build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
