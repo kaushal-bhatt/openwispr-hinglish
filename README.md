@@ -1,18 +1,16 @@
-> [!NOTE]
-> **OpenWispr Hinglish** is an unofficial build of [SirCharan/openwispr](https://github.com/SirCharan/openwispr) by Charandeep Kapoor (MIT), changed to type mixed Hindi and English well. It is not made or supported by the original author. For the official app, go to his repository.
->
-> What is different: two Hinglish speech models that run on the Mac, a "Hindi + English" language choice, and Roman spelling the way people type it. Details are under "Unreleased" in the [changelog](CHANGELOG.md).
->
-> **Install** (Apple silicon, macOS 14 or later, about 10 GB free):
-> 1. Download every `OpenWispr.dmg.part-*` file from [Releases](../../releases) into one folder. GitHub does not take files over 2 GB, so the installer is in pieces.
-> 2. Open Terminal in that folder and join them: `cat OpenWispr.dmg.part-* > OpenWispr.dmg`
-> 3. Open `OpenWispr.dmg` and drag the app to Applications.
-> 4. The app is not notarized by Apple. If macOS blocks it, choose **Open Anyway** in System Settings → Privacy & Security.
-> 5. The first start prepares the models for your Mac. That took 15 minutes on ours; keep the app open. After that, text follows a few seconds after you stop speaking.
->
-> Speech models: [Trelis/whisper-hinglish-preview](https://huggingface.co/Trelis/whisper-hinglish-preview) and [Oriserve/Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex), both Apache 2.0.
+# OpenWispr Hinglish
 
-# OpenWispr
+> [!NOTE]
+> An unofficial, free version of [OpenWispr](https://github.com/SirCharan/openwispr) by Charandeep Kapoor (MIT), changed to type mixed Hindi and English well. It is not made or supported by the original author. No license key and no payment are needed. For the official app, go to his repository.
+
+## What this version adds
+
+- Two Hinglish speech models that run on the Mac: [Trelis/whisper-hinglish-preview](https://huggingface.co/Trelis/whisper-hinglish-preview) for accuracy and [Oriserve/Whisper-Hindi2Hinglish-Apex](https://huggingface.co/Oriserve/Whisper-Hindi2Hinglish-Apex) for speed and punctuation. Both are Apache 2.0.
+- A "Hindi + English" language choice.
+- Roman spelling the way people type it.
+- An installer with the models inside, so nothing has to be built.
+
+Details are under "Unreleased" in the [changelog](CHANGELOG.md). Everything else comes from the original app.
 
 Local-first dictation and meeting transcription for macOS. Speech never leaves your Mac.
 
@@ -21,14 +19,15 @@ Local-first dictation and meeting transcription for macOS. Speech never leaves y
 ## Requirements
 
 - macOS 14.0 or later, Apple Silicon
-- ~1.5 GB disk for the default model (downloaded on first launch)
+- About 10 GB of free disk space to download, join and install
+- Memory: the accurate Hinglish model uses about 5 GB while it works, the fast one about 2 GB (measured on a 32 GB Mac)
 
 ## Features
 
 ### Dictation
 
 - **Hybrid trigger.** Tap the hotkey to open a session that stays open until you tap again; hold it past 0.5s for classic push-to-talk (release to transcribe). Default trigger is `fn`; pick Right ⌘, Left ⌃, another modifier, or record a custom shortcut.
-- **On-device ASR.** Switch models live — turbo (default, best speed/accuracy), full large-v3 (better on Hindi/Hinglish and other Indic languages), a compressed large, medium, small, base, tiny.
+- **On-device ASR.** Switch models live — the two Hinglish models (the accurate one is the default in the installer), turbo, full large-v3 (better on Hindi/Hinglish and other Indic languages), a compressed large, medium, small, base, tiny.
 - **Auto-paste at the cursor**, or clipboard-only if you turn auto-paste off or haven't granted Accessibility.
 - **Live preview pill** shows a rolling transcript tail while you talk; an **idle mic pill** sits on screen when you're not recording. Both follow the screen your cursor is on.
 - **Mute-on-dictate.** Silences whatever's playing through your speakers while you dictate, then restores it — verified by reading the device state back, and recovered automatically if OpenWispr crashes mid-dictation.
@@ -75,15 +74,13 @@ The row turns green once Meet sends its first roster. Without the extension, Mee
 
 ## Install
 
-**Ready-made build:** $15 once for one Mac, with a 7-day money-back guarantee. Buy at [charandeepkapoor.com/openwispr](https://charandeepkapoor.com/openwispr#pricing). You get a license key and the download.
+1. Download every `OpenWispr.dmg.part-*` file from [Releases](../../releases) into one folder. GitHub does not take files over 2 GB, so the installer is in pieces.
+2. Open Terminal in that folder and join them: `cat OpenWispr.dmg.part-* > OpenWispr.dmg`
+3. Open `OpenWispr.dmg` and drag the app to Applications.
+4. The app is not notarized by Apple, so macOS warns on the first start. Click **Done**, open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
+5. The first start prepares the models for your Mac. That took 15 minutes on ours; keep the app open. After that, text follows a few seconds after you stop speaking.
 
-1. Open the DMG and drag `OpenWispr.app` to `/Applications`.
-2. First launch: the build is not notarized, so macOS shows **"OpenWispr" Not Opened**. Click **Done**, open **System Settings → Privacy & Security**, scroll to "OpenWispr was blocked", click **Open Anyway**.
-3. Paste your key in the License screen. A setup wizard runs and downloads the speech model (about 1.5 GB, once).
-
-OpenWispr lives in the menu bar (mic icon), not the Dock.
-
-**From source (free, no key):** the code is MIT. `./build_app.sh` makes a build marked `OWSourceBuild` that skips the license gate.
+OpenWispr lives in the menu bar (mic icon), not the Dock. It does not update itself; new versions appear under Releases.
 
 ## Permissions
 
@@ -105,8 +102,8 @@ Settings not exposed in the UI, set via `defaults write org.openwispr.app <key> 
 ## Building from source
 
 ```bash
-git clone https://github.com/SirCharan/openwispr.git
-cd openwispr
+git clone https://github.com/kaushal-bhatt/openwispr-hinglish.git
+cd openwispr-hinglish
 ./build_app.sh          # compiles + assembles build/OpenWispr.app (ad-hoc signed)
 open build/OpenWispr.app
 ./build_dmg.sh           # optional: build/OpenWispr.dmg
@@ -140,20 +137,10 @@ openwispr dictation start|stop      openwispr meeting start|stop
 
 State changes go through the running app via URLs, which also work from Shortcuts ("Open URL") and scripts: `openwispr://dictation/start|stop`, `openwispr://meeting/start|stop`, `openwispr://open/Meetings`, `openwispr://dictionary/add?term=X&replace=Y`. A start or dictionary link from Shortcuts, a script or a web page asks you first; the `openwispr` command does not, because it signs its links with a secret only local processes can read.
 
-## Pricing
-
-There is no trial. The release build needs a license key before it dictates or records a meeting; history, transcripts and summaries stay readable without one. $15 once for a lifetime license for one Mac, sold through Dodo Payments, with a 7-day refund. The source stays MIT: a local `./build_app.sh` build is marked `OWSourceBuild` and skips the license gate; only the release build (`release.sh`) enforces it. After purchase, `web/thanks.html` shows the key and an "Activate in OpenWispr" link.
-
-## Releasing
-
-`./release.sh X.Y.Z --dry-run` bumps the version, builds, zips, makes the DMG and adds the Sparkle appcast item to a scratch copy of `web/appcast.xml`. Without `--dry-run` it copies the DMG and zip to the private download host (a separate Vercel project outside this repo, configured by `$OPENWISPR_DIST`), checks both URLs, commits, pushes, creates a notes-only GitHub release, then publishes the appcast item. Builds are not attached to GitHub releases.
-
-Signing: `build_app.sh` uses `$SIGN_ID`, else the first `Developer ID Application` identity, else `Whispr Dev`. A Developer ID build is signed with the hardened runtime and `Resources/OpenWispr.entitlements`, and `release.sh` then notarizes and staples the app and the DMG. Store the notary credentials once: `xcrun notarytool store-credentials openwispr --apple-id <id> --team-id <TEAMID> --password <app-specific-password>`. Self-signed builds print `NOT NOTARIZED`.
-
 ## Windows port
 
 In progress, under `windows/` — a Tauri + Rust app (`windows/src-tauri`) sharing the core dictation/text logic with a Rust crate at `core/`, held to the same fixtures (`core/fixtures/`) the Swift self-tests use. `whisper.cpp` is behind an `asr` feature flag so a contributor without CMake can still work on the rest. See `windows/TESTING.md` for the current manual test checklist — a global hotkey and paste-at-cursor can't be exercised on a headless CI runner, so that part is still checked by hand.
 
 ## License
 
-MIT
+MIT, copyright Charandeep Kapoor for the original app; see [LICENSE](LICENSE). The speech models are Apache 2.0. All credits are in [THIRD-PARTY.md](THIRD-PARTY.md).
